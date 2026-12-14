@@ -1,8 +1,8 @@
 """Validadores customizados WTForms para a aplicação Mesa Certa."""
 
 import re
-import sqlalchemy
 
+import sqlalchemy
 from wtforms.validators import ValidationError
 
 
@@ -42,7 +42,9 @@ class UniqueNomeRestaurante:
         from app.models import Restaurante
 
         nome = field.data.strip().lower()
-        query = Restaurante.query.filter(sqlalchemy.func.lower(Restaurante.nome) == nome)
+        query = Restaurante.query.filter(
+            sqlalchemy.func.lower(Restaurante.nome) == nome
+        )
         if self.exclude_id is not None:
             query = query.filter(Restaurante.id != self.exclude_id)
         if query.first():
