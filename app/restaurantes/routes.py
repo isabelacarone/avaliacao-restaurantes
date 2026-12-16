@@ -70,7 +70,11 @@ def listar() -> str:
     nota_min = request.args.get("nota_min", type=float)
 
     if termo:
-        query = query.filter(Restaurante.nome.ilike(f"%{termo}%"))
+        # '%' e '_' digitados são texto, não curingas do LIKE
+        termo_escaped = (
+            termo.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        )
+        query = query.filter(Restaurante.nome.ilike(f"%{termo_escaped}%", escape="\\"))
     if categoria:
         query = query.filter(Restaurante.categoria == categoria)
     if faixa_preco:
