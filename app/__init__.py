@@ -3,6 +3,7 @@
 import logging
 import os
 from logging.handlers import RotatingFileHandler
+from urllib.parse import urlsplit
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_limiter import Limiter
@@ -11,6 +12,7 @@ from flask_login import LoginManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_talisman import Talisman
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -19,6 +21,7 @@ from app.config import get_config
 db = SQLAlchemy()
 login_manager = LoginManager()
 migrate = Migrate()
+csrf = CSRFProtect()
 limiter = Limiter(
     key_func=get_remote_address,
     default_limits=["200 per day"],
@@ -48,6 +51,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     migrate.init_app(app, db)
     login_manager.init_app(app)
     limiter.init_app(app)
+    csrf.init_app(app)
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Faça login para acessar esta página."
     login_manager.login_message_category = "warning"
@@ -87,6 +91,16 @@ def create_app(test_config: dict | None = None) -> Flask:
         flash("A foto deve ter no máximo 2 MB.", "danger")
         destino = request.referrer or url_for("restaurantes.listar")
         return redirect(destino), 302
+
+    @app.errorhandler(CSRFError)
+    def token_invalido(erro: CSRFError):
+        flash("Não foi possível confirmar o pedido. Tente de novo.", "warning")
+        # Só volta para página deste site: o Referer pode vir de fora.
+        origem = urlsplit(request.referrer or "")
+        destino = origem.path if origem.netloc == request.host else ""
+        if not destino.startswith("/") or destino.startswith("//"):
+            destino = url_for("restaurantes.listar")
+        return redirect(destino)
 
     @app.errorhandler(404)
     def pagina_nao_encontrada(erro):
