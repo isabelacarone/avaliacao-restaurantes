@@ -2,6 +2,7 @@
 
 import logging
 import os
+import secrets
 from logging.handlers import RotatingFileHandler
 from urllib.parse import urlsplit
 
@@ -13,6 +14,7 @@ from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_talisman import Talisman
 from flask_wtf.csrf import CSRFError, CSRFProtect
+from sqlalchemy.exc import OperationalError, ProgrammingError
 from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -76,6 +78,8 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     with app.app_context():
         _seed_inicial()
+        if em_producao():
+            _trancar_contas_de_exemplo()
 
     @app.route("/health")
     def health():
@@ -117,6 +121,28 @@ def create_app(test_config: dict | None = None) -> Flask:
         return render_template("erros/500.html"), 500
 
     return app
+
+
+def em_producao() -> bool:
+    """Diz se o app está publicado. O Render define RENDER sozinho."""
+    return os.environ.get("FLASK_ENV") == "production" or bool(
+        os.environ.get("RENDER")
+    )
+
+
+def _trancar_contas_de_exemplo() -> None:
+    """Troca por uma senha aleatória a senha pública das contas do seed.py."""
+    from app.models import Usuario
+
+    try:
+        contas = Usuario.query.filter(Usuario.email.endswith("@example.com")).all()
+        for conta in contas:
+            if conta.check_senha("senha123"):
+                conta.set_senha(secrets.token_urlsafe(32))
+        db.session.commit()
+    except (OperationalError, ProgrammingError):
+        # Banco ainda sem tabelas: o flask db upgrade também passa por aqui.
+        db.session.rollback()
 
 
 def _seed_inicial() -> None:
