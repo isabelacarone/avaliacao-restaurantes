@@ -130,7 +130,8 @@
                       id="excluir-det-{{ av.id }}" style="margin:0;">
                     {{ form_csrf.hidden_tag() }}
                     <button type="button"
-                            onclick="confirmarExclusao('excluir-det-{{ av.id }}', '{{ restaurante.nome | e }}', 'avaliação')"
+                            data-nome="{{ restaurante.nome }}"
+                            onclick="confirmarExclusao('excluir-det-{{ av.id }}', this.dataset.nome, 'avaliação')"
                             style="font-size:11px;color:#dc3545;background:transparent;border:0.5px solid #dc3545;border-radius:6px;padding:3px 10px;cursor:pointer;">
                         Excluir
                     </button>

@@ -6,7 +6,9 @@ Uso:
 O script é idempotente: verifica se os dados já existem antes de inserir.
 """
 
-from app import create_app, db
+import secrets
+
+from app import create_app, db, em_producao
 from app.models import Avaliacao, Restaurante, Usuario
 
 app = create_app()
@@ -734,7 +736,10 @@ def seed() -> None:
                 usuarios_criados.append(existente)
                 continue
             usuario = Usuario(nome=dados["nome"], email=dados["email"])
-            usuario.set_senha(dados["senha"])
+            # A senha de exemplo é pública: em produção, ninguém entra com ela.
+            usuario.set_senha(
+                secrets.token_urlsafe(32) if em_producao() else dados["senha"]
+            )
             db.session.add(usuario)
             db.session.flush()
             usuarios_criados.append(usuario)
@@ -780,6 +785,9 @@ def seed() -> None:
         print(
             f"\nBanco populado: {u_total} usuários · {r_total} restaurantes · {av_total} avaliações"
         )
+        if em_producao():
+            print("\nContas de exemplo criadas sem acesso por senha.")
+            return
         print("\nContas de teste (senha: senha123):")
         for usuario in USUARIOS:
             print(f"  {usuario['email']}")
