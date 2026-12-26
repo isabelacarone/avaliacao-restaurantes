@@ -174,7 +174,7 @@ function confirmarExclusao(formId, nomeItem, tipo = "item") {
     nomeEl.textContent = nomeItem;
     tipoEl.textContent = tipo;
 
-    const bsModal = bootstrap.Modal.getOrCreate(modal);
+    const bsModal = bootstrap.Modal.getOrCreateInstance(modal);
 
     const handler = () => {
         document.getElementById(formId)?.submit();

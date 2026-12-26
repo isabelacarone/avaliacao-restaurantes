@@ -23,7 +23,7 @@
                     </div>
                 </div>
                 <form method="POST" action="{{ url_for('favoritos.remover', restaurante_id=r.id) }}" style="margin:0;">
-                    {{ form_csrf.hidden_tag() if form_csrf else '' }}
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit"
                             style="background:none;border:none;cursor:pointer;font-size:18px;color:#dc3545;"
                             title="Remover dos favoritos">♥</button>

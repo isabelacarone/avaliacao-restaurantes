@@ -42,6 +42,8 @@ def app():
 
     yield application
 
+    with application.app_context():
+        db.engine.dispose()  # no Windows o arquivo aberto não pode ser apagado
     os.unlink(db_path)
 
 

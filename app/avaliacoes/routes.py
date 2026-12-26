@@ -88,7 +88,7 @@ def nova(restaurante_id: int) -> str:
         Renderização do formulário ou redirecionamento após sucesso.
     """
     restaurante = db.session.get(Restaurante, restaurante_id)
-    if not restaurante:
+    if not restaurante or restaurante.deletado_em:
         abort(404)
 
     ja_avaliou = Avaliacao.query.filter_by(

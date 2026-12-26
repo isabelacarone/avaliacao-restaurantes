@@ -2,6 +2,7 @@
 
 import re
 
+import sqlalchemy
 from wtforms.validators import ValidationError
 
 
@@ -40,7 +41,10 @@ class UniqueNomeRestaurante:
     def __call__(self, form, field) -> None:  # noqa: ANN001
         from app.models import Restaurante
 
-        query = Restaurante.query.filter(Restaurante.nome.ilike(field.data.strip()))
+        nome = field.data.strip().lower()
+        query = Restaurante.query.filter(
+            sqlalchemy.func.lower(Restaurante.nome) == nome
+        )
         if self.exclude_id is not None:
             query = query.filter(Restaurante.id != self.exclude_id)
         if query.first():
