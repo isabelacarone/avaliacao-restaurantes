@@ -77,7 +77,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     login_manager.user_loader(user_loader_callback)
 
     with app.app_context():
-        _seed_inicial()
+        _seed_inicial(app)
         if em_producao():
             _trancar_contas_de_exemplo()
 
@@ -145,7 +145,7 @@ def _trancar_contas_de_exemplo() -> None:
         db.session.rollback()
 
 
-def _seed_inicial() -> None:
+def _seed_inicial(app: Flask) -> None:
     """Popula o banco com dados iniciais se estiver vazio."""
     import importlib.util
     import pathlib
@@ -160,7 +160,7 @@ def _seed_inicial() -> None:
         )
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        mod.seed()
+        mod.seed(app)
     except Exception as exc:
         logging.getLogger(__name__).warning("Seed ignorado: %s", exc)
 
