@@ -8,10 +8,10 @@ O script é idempotente: verifica se os dados já existem antes de inserir.
 
 import secrets
 
+from flask import Flask
+
 from app import create_app, db, em_producao
 from app.models import Avaliacao, Restaurante, Usuario
-
-app = create_app()
 
 USUARIOS: list[dict] = [
     {"nome": "Ana Souza", "email": "ana@example.com", "senha": "senha123"},
@@ -724,8 +724,12 @@ AVALIACOES: list[dict] = [
 ]
 
 
-def seed() -> None:
-    """Insere os dados de teste no banco de dados."""
+def seed(app: Flask) -> None:
+    """Insere os dados de teste no banco do app recebido.
+
+    Não cria o app aqui: o create_app() chama esta função quando o banco está
+    vazio, e criar outro repetiria a carga em laço.
+    """
     with app.app_context():
         db.create_all()  # garante tabelas caso flask db upgrade não tenha rodado
 
@@ -794,4 +798,4 @@ def seed() -> None:
 
 
 if __name__ == "__main__":
-    seed()
+    seed(create_app())
